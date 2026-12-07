@@ -62,13 +62,30 @@ def load_turns(transcript_path):
                 text = assistant_text(entry)
                 if text:
                     turns[-1]["replies"].append(text)
+            elif kind == "queue-operation" and entry.get("operation") == "enqueue" and turns:
+                # 返事の途中で送られたメッセージ。あとで普通のメッセージとして届いた場合は、そちらだけを書く
+                text = (entry.get("content") or "").strip()
+                if text:
+                    turns[-1]["replies"].append({"ts": entry["timestamp"], "user": text})
+    delivered = {turn["user"] for turn in turns}
+    for turn in turns:
+        turn["replies"] = [
+            r for r in turn["replies"] if not (isinstance(r, dict) and r["user"] in delivered)
+        ]
     return turns
+
+
+def format_reply(reply):
+    if isinstance(reply, str):
+        return reply
+    time = parse_ts(reply["ts"]).astimezone(JST).strftime("%H:%M")
+    return "**私:**（{}・作業中に追加で送ったメッセージ）\n{}\n\n**Claude:**".format(time, reply["user"])
 
 
 def format_turn(turn):
     time = parse_ts(turn["ts"]).astimezone(JST).strftime("%H:%M")
     return "\n---\n\n**私:**（{}）\n{}\n\n**Claude:**\n{}\n".format(
-        time, turn["user"], "\n\n".join(turn["replies"])
+        time, turn["user"], "\n\n".join(format_reply(r) for r in turn["replies"])
     )
 
 
@@ -143,7 +160,7 @@ def main():
 
     written = []
     for turn in turns:
-        if not turn["replies"] or (last and turn["ts"] <= last):
+        if not any(isinstance(r, str) for r in turn["replies"]) or (last and turn["ts"] <= last):
             continue
         day = parse_ts(turn["ts"]).astimezone(JST)
         path = append_to_note(vault, day, format_turn(turn))
