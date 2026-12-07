@@ -1,0 +1,34 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/daily_log.py\" || python \"$CLAUDE_PROJECT_DIR/.claude/hooks/daily_log.py\""
+          }
+        ]
+      }
+    ],
+    "PreCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/daily_log.py\" || python \"$CLAUDE_PROJECT_DIR/.claude/hooks/daily_log.py\""
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/daily_log.py\" || python \"$CLAUDE_PROJECT_DIR/.claude/hooks/daily_log.py\""
+          }
+        ]
+      }
+    ]
+  }
+}
