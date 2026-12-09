@@ -65,12 +65,16 @@ def load_turns(transcript_path):
             elif kind == "queue-operation" and entry.get("operation") == "enqueue" and turns:
                 # 返事の途中で送られたメッセージ。あとで普通のメッセージとして届いた場合は、そちらだけを書く
                 text = (entry.get("content") or "").strip()
-                if text:
+                # システムからの通知（<task-notification> など）やコマンド（/〜）は人のメッセージではない
+                if text and not text.startswith(("<", "/")):
                     turns[-1]["replies"].append({"ts": entry["timestamp"], "user": text})
-    delivered = {turn["user"] for turn in turns}
+    # 途中で送ったメッセージが、あとで（まとめて・空白が違う形で）届いた場合も二重に書かない
+    squash = lambda s: re.sub(r"\s+", "", s)
+    delivered = [squash(turn["user"]) for turn in turns]
     for turn in turns:
         turn["replies"] = [
-            r for r in turn["replies"] if not (isinstance(r, dict) and r["user"] in delivered)
+            r for r in turn["replies"]
+            if not (isinstance(r, dict) and any(squash(r["user"]) in d for d in delivered))
         ]
     return turns
 
