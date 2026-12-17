@@ -124,7 +124,7 @@ def push(vault, paths):
     """コミットとプッシュは裏で動かし、Claude の返事を待たせない。"""
     files = " ".join('"{}"'.format(os.path.relpath(p, vault)) for p in paths)
     script = (
-        "git add {files} && "
+        "git add -f -- {files} && "
         "git -c user.name=Claude -c user.email=noreply@anthropic.com "
         "commit -q -m 'デイリーノートに会話を自動記録'; "
         # 保存前の変更があっても取り込めるよう --autostash。2台のMacの記録がぶつかったら
