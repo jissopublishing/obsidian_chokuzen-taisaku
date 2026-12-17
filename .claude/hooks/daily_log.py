@@ -126,8 +126,12 @@ def push(vault, paths):
     script = (
         "git add {files} && "
         "git -c user.name=Claude -c user.email=noreply@anthropic.com "
-        "commit -q -m 'デイリーノートに会話を自動記録' && "
-        "(git pull -q --rebase || git rebase --abort) && git push -q"
+        "commit -q -m 'デイリーノートに会話を自動記録'; "
+        # 保存前の変更があっても取り込めるよう --autostash。2台のMacの記録がぶつかったら
+        # merge.gitattributes のルールで両方残す。コミットが無くても、たまった分は push する。
+        "(git -c core.attributesFile=.claude/hooks/merge.gitattributes "
+        "-c 'merge.dailystate.driver=python3 .claude/hooks/merge_state.py %O %A %B' "
+        "pull -q --rebase --autostash || git rebase --abort) && git push -q"
     ).format(files=files)
     subprocess.Popen(
         ["bash", "-c", script],

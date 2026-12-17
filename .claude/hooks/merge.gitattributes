@@ -1,0 +1,4 @@
+# 会話記録フックが pull するときだけ使う合流ルール（2台のMacの記録がぶつかったとき）
+# デイリーノートは両方の行を残す。記録済みの印は、会話ごとに新しいほうを残す。
+20*-*-*.md merge=union
+daily-log-state.json merge=dailystate
